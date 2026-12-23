@@ -1,15 +1,53 @@
+<div align="center">
+
+<img src="vinyl-icon.png" alt="Vinyl record with a tonearm on a purple background" width="160">
+
 # Vinyl Streamer
 
-Turns a Raspberry Pi Zero W and a USB sound card into a network stream for a
-turntable:
+**Bring your turntable into Music Assistant**
 
-    turntable -> Behringer UCA202 -> Pi -> http://<pi-ip>:8000/stream -> Music Assistant -> Sonos
+Put on a record and hear it in every room. Works well with Sonos speakers.
 
-`vinylstream` is one small C program. It captures from the first sound card with
-an input, encodes MP3 (320 kbit/s, 48 kHz by default) and serves it over HTTP.
-While the sound card is missing it sends silence, so players stay connected, and
-it reopens the card when it returns. systemd starts it at boot and restarts it
-if it stops.
+[Quick start](#quick-start) ·
+[Installation](#installation) ·
+[3D-printed box](#3d-printed-box) ·
+[Settings](#settings) ·
+[Home Assistant](#home-assistant) ·
+[Troubleshooting](#troubleshooting) ·
+[Update or uninstall](#update-or-uninstall) ·
+[License](#license)
+
+</div>
+
+<p align="center">
+<img src="vinyl-streamer-box.jpg" alt="Black 3D-printed box with a purple honeycomb front, next to a turntable" width="628">
+</p>
+
+<p align="center">
+<img src="how-it-works.svg" alt="Your turntable plays to the Vinyl Streamer, which streams to Music Assistant and on to your Sonos speakers" width="628">
+</p>
+
+A Raspberry Pi Zero W with a USB sound card turns the sound from your turntable
+into an MP3 stream on your home network.
+
+- **Starts by itself** when the Pi gets power.
+- **Recovers by itself** if the sound card or the network disappears.
+- **Good sound:** 320 kbit/s MP3 at 48 kHz by default.
+- **Home Assistant** can start the speakers when you play a record.
+
+## Quick start
+
+Is your Pi Zero W already running Raspberry Pi OS Lite (32-bit)? Connect the
+sound card and run this on the Pi:
+
+```bash
+wget -O install.sh https://raw.githubusercontent.com/Arrtoid/Vinyl-Streamer/main/install.sh
+sudo bash install.sh
+```
+
+Then add `http://<pi-ip>:8000/stream` as a radio station in Music Assistant.
+
+Starting with an empty SD card? Follow the steps below.
 
 ## Installation
 
@@ -36,13 +74,16 @@ takes a few minutes.
 
 Log in to the Pi from your computer, with your own user name:
 
-    ssh <user>@vinyl.local
+```bash
+ssh <user>@vinyl.local
+```
 
-Then download and run the installer on the Pi. It is a single file, so there is
-nothing to unpack:
+Then download and run the installer on the Pi:
 
-    wget -O install.sh https://raw.githubusercontent.com/Arrtoid/Vinyl-Streamer/main/install.sh
-    sudo bash install.sh
+```bash
+wget -O install.sh https://raw.githubusercontent.com/Arrtoid/Vinyl-Streamer/main/install.sh
+sudo bash install.sh
+```
 
 The script compiles the program on the Pi and starts the service, which takes a
 few minutes. It ends by showing the address of the stream and whether everything
@@ -65,10 +106,8 @@ The stream has no password. Keep it on your home network and do not open port
 
 ### 4. Add the station icon (optional)
 
-<img src="vinyl-icon.png" alt="Vinyl record with a tonearm on a purple background" width="120">
-
-You are welcome to use this icon for your own station, under the same
-noncommercial [license](LICENSE) as the rest of the repository.
+You are welcome to use the icon at the top of this page for your own station,
+under the same noncommercial [license](LICENSE) as the rest of the repository.
 
 1. In Music Assistant, open the station under Radio.
 2. Open the menu with three dots at the top right and choose **Edit radio
@@ -87,10 +126,13 @@ the parts list are on:
 
 ## Settings
 
-    sudo vinyl-setup
+This opens a menu for bitrate, sound card and record detection level:
 
-opens a menu for bitrate, sound card and record detection level. The settings
-are stored in `/etc/vinylstream.conf`.
+```bash
+sudo vinyl-setup
+```
+
+The settings are stored in `/etc/vinylstream.conf`.
 
 ## Home Assistant
 
@@ -107,8 +149,12 @@ speakers for you.
 seconds without. Clicks and the run-out groove do not count as music. It works
 even when nobody is listening to the stream.
 
-Add this to `configuration.yaml`, replace `<pi-ip>` and restart Home Assistant.
-If the file already has a `rest:` section, add the entry to that list instead.
+Add the sensors to `configuration.yaml`, replace `<pi-ip>` and restart Home
+Assistant. If the file already has a `rest:` section, add the entry to that list
+instead.
+
+<details>
+<summary>Show the sensors</summary>
 
 ```yaml
 rest:
@@ -129,7 +175,13 @@ rest:
         value_template: "{{ value_json.listeners }}"
 ```
 
-To show the values on a dashboard, add a card, choose **Manual** and paste:
+</details>
+
+To show the values on a dashboard, add a card, choose **Manual** and paste
+the code below.
+
+<details>
+<summary>Show the dashboard card</summary>
 
 ```yaml
 type: entities
@@ -139,6 +191,8 @@ entities:
   - binary_sensor.vinyl_sound_card
   - sensor.vinyl_listeners
 ```
+
+</details>
 
 ### Start and stop the speakers automatically
 
@@ -151,8 +205,11 @@ leaves time to turn the record over.
    speaker, use that player instead.
 2. Find the player's entity in Home Assistant under the Music Assistant
    integration. The example uses `media_player.vinyl`.
-3. Create an automation, choose **Edit in YAML**, paste this and replace
-   `<pi-ip>` and, if needed, the player:
+3. Create an automation, choose **Edit in YAML**, paste the code below and
+   replace `<pi-ip>` and, if needed, the player.
+
+<details>
+<summary>Show the automation</summary>
 
 ```yaml
 alias: Turntable to speakers
@@ -196,30 +253,47 @@ actions:
               entity_id: media_player.vinyl
 ```
 
+</details>
+
 A record takes over if the speakers are playing something else. If noise starts
 the speakers, or quiet music does not, adjust the record detection level with
 `sudo vinyl-setup`.
 
 ## Troubleshooting
 
-    systemctl status vinylstream
-    journalctl -u vinylstream -n 20
+<details>
+<summary>Show help for common problems</summary>
+
+See whether the program is running, and its latest messages:
+
+```bash
+systemctl status vinylstream
+journalctl -u vinylstream -n 20
+```
 
 - **Sound card not found:** check the USB cable. The program finds the card by
   itself when it is back.
 - **Choppy sound:** choose a lower bitrate with `sudo vinyl-setup`.
 
+</details>
+
 ## Update or uninstall
 
-To update, run the two installation commands again. Your settings are kept.
+To update, run the two [installation commands](#quick-start) again. Your settings
+are kept.
 
-To uninstall:
+<details>
+<summary>Show how to uninstall</summary>
 
-    sudo systemctl disable --now vinylstream
-    sudo rm -f /etc/systemd/system/vinylstream.service /etc/vinylstream.conf \
-        /etc/update-motd.d/50-vinylstream /usr/local/bin/vinylstream \
-        /usr/local/bin/vinyl-setup
-    sudo systemctl daemon-reload
+```bash
+sudo systemctl disable --now vinylstream
+sudo rm -f /etc/systemd/system/vinylstream.service /etc/vinylstream.conf \
+    /etc/update-motd.d/50-vinylstream /usr/local/bin/vinylstream \
+    /usr/local/bin/vinyl-setup
+sudo systemctl daemon-reload
+```
+
+</details>
 
 ## License
 
