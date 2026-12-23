@@ -63,6 +63,20 @@ the script printed:
 The stream has no password. Keep it on your home network and do not open port
 8000 to the internet.
 
+### 4. Add the station icon (optional)
+
+<img src="vinyl-icon.png" alt="Vinyl record with a tonearm on a purple background" width="120">
+
+You are welcome to use this icon for your own station, under the same
+noncommercial [license](LICENSE) as the rest of the repository.
+
+1. In Music Assistant, open the station under Radio.
+2. Open the menu with three dots at the top right and choose **Edit radio
+   station**.
+3. Paste this address in the image field and save:
+
+       https://raw.githubusercontent.com/Arrtoid/Vinyl-Streamer/main/vinyl-icon.png
+
 ## 3D-printed box
 
 There is a 3D-printed box that fits the UCA202 and the Pi Zero W. The files and
