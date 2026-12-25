@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Arrtoid
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 blueprint:
-  name: Turntable to speakers
+  name: Vinyl Streamer
   description: >-
     Starts the speakers when you play a record and stops them after about 5
     minutes of silence. Needs Music Assistant.

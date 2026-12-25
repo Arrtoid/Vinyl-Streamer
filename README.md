@@ -200,16 +200,21 @@ a few seconds after the music and stop after about 5 minutes of silence, which
 leaves time to turn the record over.
 
 1. In Home Assistant, open **Settings > Automations & scenes > Blueprints** and
-   choose **Turntable to speakers**.
+   choose **Vinyl Streamer**.
 2. Choose your speaker or [group](#play-on-several-speakers) and save.
 
 A record takes over if the speakers are playing something else. If noise starts
 the speakers, or quiet music does not, adjust the record detection level with
 `sudo vinyl-setup`.
 
-### Add the station by hand
+### Set it up without HACS
 
-The integration adds the station with name and icon. To do it yourself instead:
+Everything can also be added by hand.
+
+<details>
+<summary>Show the manual setup</summary>
+
+#### Radio station
 
 1. In Music Assistant, open Radio, add a station by URL and enter
    `http://<pi-ip>:8000/stream`.
@@ -221,13 +226,6 @@ The integration adds the station with name and icon. To do it yourself instead:
 
 You are welcome to use the icon for your own station, under the same noncommercial
 [license](LICENSE) as the rest of the repository.
-
-### Set it up without HACS
-
-Everything can also be added by hand.
-
-<details>
-<summary>Show the manual setup</summary>
 
 #### Sensors
 
@@ -307,7 +305,7 @@ entities:
 <summary>Show the automation</summary>
 
 ```yaml
-alias: Turntable to speakers
+alias: Vinyl Streamer
 mode: queued
 triggers:
   - trigger: state
