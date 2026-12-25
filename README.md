@@ -183,22 +183,19 @@ rest:
 
 </details>
 
-To show the values on a dashboard, add a card, choose **Manual** and paste
-the code below.
+To show the turntable on a dashboard, use the card in
+[home-assistant-card.yaml](home-assistant-card.yaml). The record spins while music
+is playing, and the card tells you if the sound card or the connection is missing.
+It needs no add-ons.
 
-<details>
-<summary>Show the dashboard card</summary>
+<p align="center">
+<img src="home-assistant-card.png" alt="Dashboard card with a spinning record, the text Playing, and the status of the sound card and listeners" width="500">
+</p>
 
-```yaml
-type: entities
-title: Turntable
-entities:
-  - binary_sensor.vinyl_playing
-  - binary_sensor.vinyl_sound_card
-  - sensor.vinyl_listeners
-```
-
-</details>
+1. Open [the file](https://raw.githubusercontent.com/Arrtoid/Vinyl-Streamer/main/home-assistant-card.yaml)
+   and copy all of it. It is long because the pictures are inside it.
+2. Edit your dashboard, add a card and choose **Manual**.
+3. Replace the text there with what you copied, and save.
 
 ### Start and stop the speakers automatically
 
