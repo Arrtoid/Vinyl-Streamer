@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="vinyl-icon.png" alt="Vinyl record with a tonearm on a purple background" width="160">
+<img src="https://raw.githubusercontent.com/Arrtoid/Vinyl-Streamer/main/vinyl-icon.png" alt="Vinyl record with a tonearm on a purple background" width="160">
 
 # Vinyl Streamer
 
@@ -20,11 +20,11 @@ Put on a record and hear it in every room. Works well with Sonos speakers.
 </div>
 
 <p align="center">
-<img src="vinyl-streamer-box.jpg" alt="Black 3D-printed box with a purple honeycomb front, next to a turntable" width="628">
+<img src="https://raw.githubusercontent.com/Arrtoid/Vinyl-Streamer/main/vinyl-streamer-box.jpg" alt="Black 3D-printed box with a purple honeycomb front, next to a turntable" width="628">
 </p>
 
 <p align="center">
-<img src="how-it-works.svg" alt="Your turntable plays to the Vinyl Streamer, which streams to Music Assistant and on to your Sonos speakers" width="628">
+<img src="https://raw.githubusercontent.com/Arrtoid/Vinyl-Streamer/main/how-it-works.svg" alt="Your turntable plays to the Vinyl Streamer, which streams to Music Assistant and on to your Sonos speakers" width="628">
 </p>
 
 A Raspberry Pi Zero W with a USB sound card turns the sound from your turntable
@@ -146,7 +146,7 @@ speakers for you. The integration sets up everything: the sensors, a dashboard
 card and an automation where you only choose the speaker.
 
 <p align="center">
-<img src="home-assistant-card.png" alt="Dashboard card with a spinning record, the text Playing, and the status of the sound card and listeners" width="500">
+<img src="https://raw.githubusercontent.com/Arrtoid/Vinyl-Streamer/main/home-assistant-card.png" alt="Dashboard card with a spinning record, the text Playing, and the status of the sound card and listeners" width="500">
 </p>
 
 ### Install the integration
