@@ -174,8 +174,6 @@ The radio station needs Music Assistant 2.9 or later and its integration in Home
 Assistant. It is added once. If you already have a station for the stream, yours is
 kept and no new one is added.
 
-Did you add the sensors by hand before? [Remove them first](#switch-from-the-manual-setup).
-
 ### Add the dashboard card
 
 Edit your dashboard, add a card and search for **Vinyl Streamer**. The record
@@ -223,20 +221,6 @@ The integration adds the station with name and icon. To do it yourself instead:
 
 You are welcome to use the icon for your own station, under the same noncommercial
 [license](LICENSE) as the rest of the repository.
-
-### Switch from the manual setup
-
-If the sensors are already in `configuration.yaml`, remove them before you add the
-integration. The new sensors then get the same names, so your cards and
-automations keep working.
-
-1. Remove the Vinyl Streamer entry under `rest:` from `configuration.yaml` and
-   restart Home Assistant.
-2. Open **Settings > Devices & services > Entities**, search for `vinyl` and
-   delete the three old sensors.
-3. Add the integration as above.
-
-Keep your old automation or use the new one, but not both.
 
 ### Set it up without HACS
 
