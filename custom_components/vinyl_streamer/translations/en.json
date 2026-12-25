@@ -1,0 +1,46 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Add your Vinyl Streamer",
+        "menu_options": {
+          "search": "Search the network",
+          "manual": "Enter the IP address"
+        }
+      },
+      "search": {
+        "title": "Found on your network",
+        "data": { "host": "Vinyl Streamer" }
+      },
+      "manual": {
+        "title": "Enter the IP address",
+        "description": "Log in to the Pi to see its address, or look it up in your router.",
+        "data": { "host": "IP address" },
+        "data_description": { "host": "For example 192.168.1.50" }
+      },
+      "confirm": {
+        "title": "Vinyl Streamer found",
+        "description": "Do you want to add the Vinyl Streamer at {host}?"
+      }
+    },
+    "error": {
+      "cannot_connect": "No Vinyl Streamer answers at this address. Check that the Pi is on.",
+      "invalid_host": "This is not a valid address.",
+      "not_found": "The search found nothing. Run the latest install.sh on the Pi to make it visible, or enter its IP address here."
+    },
+    "abort": {
+      "already_configured": "This Vinyl Streamer is already added.",
+      "cannot_connect": "The Vinyl Streamer does not answer."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "playing": { "name": "Playing" },
+      "sound_card": { "name": "Sound card" }
+    },
+    "sensor": {
+      "listeners": { "name": "Listeners" }
+    }
+  }
+}

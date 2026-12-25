@@ -19,7 +19,7 @@ for attempt in $(seq 30); do
     echo "Could not fetch the package list (attempt $attempt of 30), retrying in 20 s"
     sleep 20
 done
-apt-get install -y --no-install-recommends -o DPkg::Lock::Timeout=600 whiptail gcc libc6-dev libasound2-dev libmp3lame-dev
+apt-get install -y --no-install-recommends -o DPkg::Lock::Timeout=600 avahi-daemon whiptail gcc libc6-dev libasound2-dev libmp3lame-dev
 
 echo "== 2/4 Compiling"
 tmp=$(mktemp -d)
@@ -674,6 +674,21 @@ SupplementaryGroups=audio
 [Install]
 WantedBy=multi-user.target
 UNIT
+# Lets Home Assistant find the Pi. The id is the MAC address, so that the Pi is
+# recognised even if its IP address changes.
+id=$(cat /sys/class/net/wlan0/address /sys/class/net/eth0/address 2>/dev/null | head -n 1 || true)
+cat > /etc/avahi/services/vinylstream.service <<AVAHI
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<service-group>
+  <name replace-wildcards="yes">Vinyl Streamer on %h</name>
+  <service protocol="ipv4">
+    <type>_vinylstream._tcp</type>
+    <port>8000</port>
+    <txt-record>id=$id</txt-record>
+  </service>
+</service-group>
+AVAHI
 systemctl daemon-reload
 systemctl enable vinylstream.service
 systemctl restart vinylstream.service

@@ -142,9 +142,76 @@ Too much makes loud passages distort, so go up one step at a time and check
 ## Home Assistant
 
 Home Assistant can see whether a record is playing, and start and stop the
-speakers for you.
+speakers for you. The integration sets up everything: the sensors, a dashboard
+card and an automation where you only choose the speaker.
 
-### Sensors
+<p align="center">
+<img src="home-assistant-card.png" alt="Dashboard card with a spinning record, the text Playing, and the status of the sound card and listeners" width="500">
+</p>
+
+### Install the integration
+
+You need [HACS](https://hacs.xyz) and Home Assistant 2026.3 or later.
+
+1. In HACS, open the menu with three dots, choose **Custom repositories**, paste
+   `https://github.com/Arrtoid/Vinyl-Streamer` and choose the type
+   **Integration**.
+2. Search for **Vinyl Streamer** in HACS, download it and restart Home Assistant.
+3. Open **Settings > Devices & services**. If your Vinyl Streamer is listed under
+   **Discovered**, choose **Add** and you are done.
+4. If not, choose **Add integration** and **Vinyl Streamer**. Then either search
+   the network or enter the IP address of the Pi.
+
+The Pi can only be found automatically if it has the latest version of
+[install.sh](#update-or-uninstall) and is on the same network as Home Assistant.
+Entering the IP address always works.
+
+Did you add the sensors by hand before? [Remove them first](#switch-from-the-manual-setup).
+
+### Add the dashboard card
+
+Edit your dashboard, add a card and search for **Vinyl Streamer**. The record
+spins while music is playing, and the card tells you if the sound card or the
+connection is missing. If the card is not in the list, reload the page.
+
+### Start and stop the speakers automatically
+
+This needs the Music Assistant integration in Home Assistant. The speakers start
+a few seconds after the music and stop after about 5 minutes of silence, which
+leaves time to turn the record over.
+
+1. To play on several speakers, open **Settings > Players > Add group player** in
+   Music Assistant, name the group `Vinyl` and tick the speakers.
+2. In Home Assistant, open **Settings > Automations & scenes > Blueprints** and
+   choose **Turntable to speakers**.
+3. Choose your speaker or group and save.
+
+A record takes over if the speakers are playing something else. If noise starts
+the speakers, or quiet music does not, adjust the record detection level with
+`sudo vinyl-setup`.
+
+### Switch from the manual setup
+
+If the sensors are already in `configuration.yaml`, remove them before you add the
+integration. The new sensors then get the same names, so your cards and
+automations keep working.
+
+1. Remove the Vinyl Streamer entry under `rest:` from `configuration.yaml` and
+   restart Home Assistant.
+2. Open **Settings > Devices & services > Entities**, search for `vinyl` and
+   delete the three old sensors.
+3. Add the integration as above.
+
+Keep your old automation or use the new one, but not both.
+
+### Set it up without HACS
+
+Everything can also be added by hand.
+
+<details>
+<summary>Show the manual setup</summary>
+
+#### Sensors
 
 `http://<pi-ip>:8000/status` returns:
 
@@ -183,14 +250,10 @@ rest:
 
 </details>
 
-To show the turntable on a dashboard, use the card in
-[home-assistant-card.yaml](home-assistant-card.yaml). The record spins while music
-is playing, and the card tells you if the sound card or the connection is missing.
-It needs no add-ons.
+#### Dashboard card
 
-<p align="center">
-<img src="home-assistant-card.png" alt="Dashboard card with a spinning record, the text Playing, and the status of the sound card and listeners" width="500">
-</p>
+The card in [home-assistant-card.yaml](home-assistant-card.yaml) looks the same
+and needs no add-ons.
 
 1. Open [the file](https://raw.githubusercontent.com/Arrtoid/Vinyl-Streamer/main/home-assistant-card.yaml)
    and copy all of it. It is long because the pictures are inside it.
@@ -213,11 +276,7 @@ entities:
 
 </details>
 
-### Start and stop the speakers automatically
-
-This needs the Music Assistant integration in Home Assistant. The speakers start
-a few seconds after the music and stop after about 5 minutes of silence, which
-leaves time to turn the record over.
+#### Automation
 
 1. To play on several speakers, open **Settings > Players > Add group player** in
    Music Assistant, name the group `Vinyl` and tick the speakers. With one
@@ -274,9 +333,7 @@ actions:
 
 </details>
 
-A record takes over if the speakers are playing something else. If noise starts
-the speakers, or quiet music does not, adjust the record detection level with
-`sudo vinyl-setup`.
+</details>
 
 ## Troubleshooting
 
@@ -300,7 +357,7 @@ journalctl -u vinylstream -n 20
 
 ## Update or uninstall
 
-To update, run the two [installation commands](#quick-start) again. Your settings
+To update the Pi, run the two [installation commands](#quick-start) again. Your settings
 are kept.
 
 <details>
@@ -309,6 +366,7 @@ are kept.
 ```bash
 sudo systemctl disable --now vinylstream
 sudo rm -f /etc/systemd/system/vinylstream.service /etc/vinylstream.conf \
+    /etc/avahi/services/vinylstream.service \
     /etc/update-motd.d/50-vinylstream /usr/local/bin/vinylstream \
     /usr/local/bin/vinyl-setup
 sudo systemctl daemon-reload

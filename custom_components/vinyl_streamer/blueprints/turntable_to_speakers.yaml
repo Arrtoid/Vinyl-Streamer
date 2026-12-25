@@ -1,0 +1,74 @@
+# SPDX-FileCopyrightText: 2026 Arrtoid
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+blueprint:
+  name: Turntable to speakers
+  description: >-
+    Starts the speakers when you play a record and stops them after about 5
+    minutes of silence. Needs Music Assistant.
+  domain: automation
+  author: Arrtoid
+  input:
+    speaker:
+      name: Speaker
+      description: >-
+        A speaker from Music Assistant. To use several, make a group player in
+        Music Assistant and choose the group here.
+      selector:
+        entity:
+          filter:
+            domain: media_player
+            integration: music_assistant
+    turntable:
+      name: Turntable
+      default: binary_sensor.vinyl_playing
+      selector:
+        entity:
+          filter:
+            domain: binary_sensor
+            integration: vinyl_streamer
+            device_class: running
+
+mode: queued
+
+variables:
+  turntable: !input turntable
+  listeners: >-
+    {{ states(device_entities(device_id(turntable))
+       | select('match', 'sensor\.') | first) | int(0) }}
+
+triggers:
+  - trigger: state
+    entity_id: !input turntable
+    from: "off"
+    to: "on"
+    id: start
+  - trigger: state
+    entity_id: !input turntable
+    to: "off"
+    for: "00:04:30"
+    id: stop
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: start
+          - condition: template
+            value_template: "{{ listeners == 0 }}"
+        sequence:
+          - action: music_assistant.play_media
+            target:
+              entity_id: !input speaker
+            data:
+              media_id: "{{ state_attr(turntable, 'stream_url') }}"
+              media_type: radio
+              enqueue: replace
+      - conditions:
+          - condition: trigger
+            id: stop
+          - condition: template
+            value_template: "{{ listeners > 0 }}"
+        sequence:
+          - action: media_player.media_stop
+            target:
+              entity_id: !input speaker
