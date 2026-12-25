@@ -37,7 +37,7 @@ cat > "$tmp/vinylstream.c" <<'SOURCE'
  * stay connected, and the card is retried every other second.
  *
  * GET /status returns JSON for Home Assistant. Settings are read from the
- * environment: BITRATE, CARD and LEVEL, see vinyl-setup.
+ * environment: BITRATE, CARD, LEVEL and GAIN, see vinyl-setup.
  */
 #define _GNU_SOURCE
 #include <alsa/asoundlib.h>
@@ -66,6 +66,7 @@ cat > "$tmp/vinylstream.c" <<'SOURCE'
 #define RETRY       2                   /* s between attempts to open the card */
 #define MUSIC_START 63                  /* loud blocks (3 s) before a record counts as playing */
 #define MUSIC_STOP  30                  /* s without music before it counts as stopped */
+#define MAX_GAIN    12                  /* dB */
 
 struct client {
     int fd;                             /* -1 = free slot */
@@ -87,6 +88,8 @@ static const char *card_id = "auto";    /* ALSA card id, or "auto" */
 static double threshold = -45;          /* dBFS, louder than this is music */
 static double level = -99;              /* dBFS, smoothed */
 static int playing;
+static int gain = 256;                  /* volume, 256 = unchanged */
+static int clipping;                    /* 1 = the sound is distorted */
 
 static time_t now(void)
 {
@@ -260,6 +263,33 @@ static void detect_music(const short *buf)
     }
 }
 
+/* Raises the volume and notices when it becomes too loud. Every block that hits
+ * the maximum counts up and time counts down, so single clicks do not matter.
+ * The warning stays for up to a minute, long enough to be seen in the menu. */
+static void apply_gain(short *buf)
+{
+    static int score;
+    int clipped = 0;
+
+    for (int i = 0; i < BLOCK * 2; i++) {
+        int v = buf[i] * gain / 256;
+        if (v >= 32767 || v <= -32768) {
+            v = v > 0 ? 32767 : -32768;
+            clipped = 1;
+        }
+        buf[i] = v;
+    }
+    score += clipped ? 20 : -1;
+    if (score < 0)
+        score = 0;
+    if (score > 60 * RATE / BLOCK)
+        score = 60 * RATE / BLOCK;
+    if (score > 60)
+        clipping = 1;
+    else if (score == 0)
+        clipping = 0;
+}
+
 /* ---- MP3 ---- */
 
 static lame_t open_encoder(void)
@@ -352,8 +382,10 @@ static void send_status(struct client *c)
     for (int i = 0; i < MAX_CLIENTS; i++)
         listeners += clients[i].fd >= 0 && clients[i].streaming;
     snprintf(body, sizeof body,
-             "{\"playing\":%s,\"sound_card\":%s,\"listeners\":%d,\"level_db\":%.1f}\n",
-             playing ? "true" : "false", pcm ? "true" : "false", listeners, level);
+             "{\"playing\":%s,\"sound_card\":%s,\"listeners\":%d,\"level_db\":%.1f,"
+             "\"clipping\":%s}\n",
+             playing ? "true" : "false", pcm ? "true" : "false", listeners, level,
+             clipping ? "true" : "false");
     int n = snprintf(reply, sizeof reply,
                      "HTTP/1.0 200 OK\r\nContent-Type: application/json\r\n"
                      "Content-Length: %zu\r\nCache-Control: no-store\r\n"
@@ -437,6 +469,14 @@ static void read_settings(void)
         card_id = v;
     if ((v = getenv("LEVEL")) && *v)
         threshold = atof(v);
+    if ((v = getenv("GAIN")) && *v) {
+        int db = atoi(v);
+        if (db < 0 || db > MAX_GAIN) {
+            fprintf(stderr, "Unsupported GAIN, using 0\n");
+            db = 0;
+        }
+        gain = lrint(256 * pow(10, db / 20.0));
+    }
     if (kbps != 128 && kbps != 192 && kbps != 256 && kbps != 320) {
         fprintf(stderr, "Unsupported BITRATE, using 320\n");
         kbps = 320;
@@ -458,7 +498,8 @@ int main(void)
 
     for (;;) {
         get_audio(audio);
-        detect_music(audio);
+        detect_music(audio);            /* before the gain, so LEVEL stays valid */
+        apply_gain(audio);
         encode(encoder, audio);
         accept_clients(lfd);
         for (struct client *c = clients; c < clients + MAX_CLIENTS; c++) {
@@ -503,7 +544,7 @@ conf=/etc/vinylstream.conf
 
 [ "$(id -u)" = 0 ] || { echo "Run with: sudo vinyl-setup" >&2; exit 1; }
 
-BITRATE=320 CARD=auto LEVEL=-45
+BITRATE=320 CARD=auto LEVEL=-45 GAIN=0
 # shellcheck source=/dev/null
 [ -f "$conf" ] && . "$conf"
 
@@ -518,16 +559,35 @@ status() {
     echo "${reply##*$'\n\r\n'}"
 } 2>/dev/null
 
+# The status as plain text.
+describe() {
+    local playing=no card="NOT FOUND, check the USB cable" distortion=no
+    local listeners='"listeners":([0-9]+)' level='"level_db":(-?[0-9.]+)'
+    if [[ $1 != *'"playing":'* ]]; then
+        echo "The program does not answer. Wait a few seconds and refresh."
+        echo "If it stays like this, see: journalctl -u vinylstream -n 20"
+        return
+    fi
+    [[ $1 == *'"playing":true'* ]] && playing=yes
+    [[ $1 == *'"sound_card":true'* ]] && card=connected
+    [[ $1 == *'"clipping":true'* ]] && distortion="YES, choose a lower volume"
+    echo "Record playing:   $playing"
+    echo "Sound card:       $card"
+    [[ $1 =~ $listeners ]] && echo "Listeners:        ${BASH_REMATCH[1]}"
+    [[ $1 =~ $level ]] && echo "Level:            ${BASH_REMATCH[1]} dB"
+    echo "Distortion:       $distortion"
+}
+
 save() {
-    printf 'BITRATE=%s\nCARD=%s\nLEVEL=%s\n' "$BITRATE" "$CARD" "$LEVEL" > "$conf"
+    printf 'BITRATE=%s\nCARD=%s\nLEVEL=%s\nGAIN=%s\n' "$BITRATE" "$CARD" "$LEVEL" "$GAIN" > "$conf"
     systemctl restart vinylstream
 }
 
 while true; do
-    now=$(status)
-    choice=$(menu --cancel-button "Exit" --menu "Status: ${now:-no reply from vinylstream}" 16 76 4 \
+    choice=$(menu --cancel-button "Exit" --menu "$(describe "$(status)")" 19 76 5 \
         refresh "Refresh the status" \
         bitrate "Bitrate:          $BITRATE kbit/s" \
+        volume  "Volume:           +$GAIN dB" \
         card    "Sound card:       $CARD" \
         level   "Record detection: louder than $LEVEL dB") || exit 0
     case $choice in
@@ -535,6 +595,14 @@ while true; do
         new=$(menu --default-item "$BITRATE" --menu "Bitrate. Lower it if the Pi or the Wi-Fi cannot keep up." 14 76 4 \
             320 "320 kbit/s (best sound)" 256 "256 kbit/s" 192 "192 kbit/s" 128 "128 kbit/s") || continue
         BITRATE=$new ;;
+    volume)
+        new=$(menu --default-item "$GAIN" --menu "Raise the volume if records sound quieter than other music.
+
+WARNING: too much makes loud passages distort. Go up one step at a time, play a loud record and check Distortion in the status.
+
+The stream restarts, so you may have to start it again in Music Assistant." 22 76 7 \
+            0 " 0 dB (unchanged)" 2 "+2 dB" 4 "+4 dB" 6 "+6 dB" 8 "+8 dB" 10 "+10 dB" 12 "+12 dB") || continue
+        GAIN=$new ;;
     card)
         cards=(auto "Automatic (first card with an input)")
         for id in /proc/asound/card[0-9]*/id; do
@@ -544,7 +612,7 @@ while true; do
         CARD=$new ;;
     level)
         new=$(menu --inputbox "A record counts as playing above this level, in dB (-90 to 0).
-Compare level_db in the status with the needle up and with music playing, and pick a value in between." 12 76 -- "$LEVEL") || continue
+Compare Level in the status with the needle up and with music playing, and pick a value in between." 12 76 -- "$LEVEL") || continue
         if ! [[ $new =~ ^-[0-9]{1,2}$|^0$ ]]; then
             whiptail --msgbox "Enter a whole number from -90 to 0, for example -45." 8 60
             continue

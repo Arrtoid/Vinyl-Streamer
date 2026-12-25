@@ -126,13 +126,18 @@ the parts list are on:
 
 ## Settings
 
-This opens a menu for bitrate, sound card and record detection level:
+This opens a menu that shows whether everything works, and lets you change
+bitrate, volume, sound card and record detection level:
 
 ```bash
 sudo vinyl-setup
 ```
 
 The settings are stored in `/etc/vinylstream.conf`.
+
+If records sound quieter than your other music, raise the volume by up to 12 dB.
+Too much makes loud passages distort, so go up one step at a time and check
+**Distortion** in the menu while a loud record plays.
 
 ## Home Assistant
 
@@ -143,11 +148,12 @@ speakers for you.
 
 `http://<pi-ip>:8000/status` returns:
 
-    {"playing":true,"sound_card":true,"listeners":1,"level_db":-21.4}
+    {"playing":true,"sound_card":true,"listeners":1,"level_db":-21.4,"clipping":false}
 
 `playing` turns true after about 3 seconds of music and false after about 30
 seconds without. Clicks and the run-out groove do not count as music. It works
-even when nobody is listening to the stream.
+even when nobody is listening to the stream. `clipping` is true when the sound is
+too loud and distorts.
 
 Add the sensors to `configuration.yaml`, replace `<pi-ip>` and restart Home
 Assistant. If the file already has a `rest:` section, add the entry to that list
@@ -273,6 +279,8 @@ journalctl -u vinylstream -n 20
 
 - **Sound card not found:** check the USB cable. The program finds the card by
   itself when it is back.
+- **Distorted sound:** choose a lower volume with `sudo vinyl-setup`. If it is
+  already at 0 dB, the signal from the turntable or preamp is too strong.
 - **Choppy sound:** choose a lower bitrate with `sudo vinyl-setup`.
 
 </details>
