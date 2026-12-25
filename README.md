@@ -63,6 +63,9 @@ You need a Raspberry Pi Zero W with its power supply, an SD card, a USB sound
 card with a line input such as the Behringer UCA202, and 2.4 GHz Wi-Fi. A
 turntable without a built-in preamp also needs a phono preamp.
 
+The Pi Zero W has a micro-USB port, so a sound card with a regular USB plug also
+needs a micro-USB OTG adapter. Use the port marked **USB**, not **PWR IN**.
+
 This project is made for the Pi Zero W and has only been tested on that model.
 
 ### 1. Prepare the SD card
@@ -119,8 +122,11 @@ The stream has no password. Keep it on your home network and do not open port
 
 ## 3D-printed box
 
-There is a 3D-printed box that fits the UCA202 and the Pi Zero W. The files and
-the parts list are on:
+The box is optional. Everything works without it: just connect the sound card to the
+Pi with USB.
+
+If you want a tidy case, there is a 3D-printed box that fits the UCA202 and the Pi
+Zero W. The files and the parts list are on:
 
 - [Printables](https://www.printables.com/model/1862032-vinyl-streamer-box-for-music-assistant-sonos)
 - [MakerWorld](https://makerworld.com/models/3380485)
