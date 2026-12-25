@@ -4,9 +4,9 @@
 
 # Vinyl Streamer
 
-**Bring your turntable into Music Assistant**
+**Stream your turntable to a link**
 
-Put on a record and hear it in every room. Works well with Sonos speakers.
+Put on a record, open the link and listen on any device in your home.
 
 [Quick start](#quick-start) ·
 [Installation](#installation) ·
@@ -24,16 +24,24 @@ Put on a record and hear it in every room. Works well with Sonos speakers.
 </p>
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/Arrtoid/Vinyl-Streamer/main/how-it-works.svg" alt="Your turntable plays to the Vinyl Streamer, which streams to Music Assistant and on to your Sonos speakers" width="628">
+<img src="https://raw.githubusercontent.com/Arrtoid/Vinyl-Streamer/main/how-it-works.svg" alt="Your turntable plays to the Vinyl Streamer, which makes a link that you open in any player" width="628">
 </p>
 
-A Raspberry Pi Zero W with a USB sound card turns the sound from your turntable
-into an MP3 stream on your home network.
+Vinyl Streamer is a small program for the Raspberry Pi Zero W. It takes the sound
+from your turntable through a USB sound card and streams it as MP3 to a link on
+your home network:
+
+    http://<pi-ip>:8000/stream
+
+Open the link in a web browser, in VLC or in anything else that can play an MP3
+stream. No app or account is needed.
 
 - **Starts by itself** when the Pi gets power.
 - **Recovers by itself** if the sound card or the network disappears.
 - **Good sound:** 320 kbit/s MP3 at 48 kHz by default.
-- **Home Assistant** can start the speakers when you play a record.
+- **Several listeners** can use the link at the same time.
+- **Works with Home Assistant** and Music Assistant, if you use them.
+  [Group your speakers](#play-on-several-speakers) and play the record on all of them.
 
 ## Quick start
 
@@ -45,9 +53,7 @@ wget -O install.sh https://raw.githubusercontent.com/Arrtoid/Vinyl-Streamer/main
 sudo bash install.sh
 ```
 
-Then add the [Home Assistant integration](#install-the-integration), which also adds
-the stream to Music Assistant. Or add `http://<pi-ip>:8000/stream` there yourself, as
-a radio station.
+The script ends by showing your link. Open it and put on a record.
 
 Starting with an empty SD card? Follow the steps below.
 
@@ -98,28 +104,18 @@ stream does not change.
 
 ### 3. Play the stream
 
-The [Home Assistant integration](#install-the-integration) adds the stream to Music
-Assistant for you, with name and icon. Then you can skip this step and the next.
-
-To do it yourself, open Music Assistant, open Radio, add a station by URL and enter the address that
-the script printed:
+Open the address that the script printed on any device on your home network:
 
     http://<pi-ip>:8000/stream
 
+- **Phone or computer:** open the link in a web browser.
+- **VLC:** choose **Media > Open Network Stream** and paste the link.
+- **Radio apps and network players:** add the link as a station, if yours lets you
+  add your own address.
+- **Music Assistant:** see [Home Assistant](#home-assistant).
+
 The stream has no password. Keep it on your home network and do not open port
 8000 to the internet.
-
-### 4. Add the station icon (optional)
-
-You are welcome to use the icon at the top of this page for your own station,
-under the same noncommercial [license](LICENSE) as the rest of the repository.
-
-1. In Music Assistant, open the station under Radio.
-2. Open the menu with three dots at the top right and choose **Edit radio
-   station**.
-3. Paste this address in the image field and save:
-
-       https://raw.githubusercontent.com/Arrtoid/Vinyl-Streamer/main/vinyl-icon.png
 
 ## 3D-printed box
 
@@ -146,10 +142,16 @@ Too much makes loud passages distort, so go up one step at a time and check
 
 ## Home Assistant
 
-Home Assistant can see whether a record is playing, and start and stop the
-speakers for you. The integration sets up everything: the sensors, a dashboard
-card, an automation where you only choose the speaker, and the radio station
-**Vinyl** in Music Assistant.
+This part is optional. The stream works without it.
+
+With Home Assistant and Music Assistant, you can play your records on a
+[group of speakers](#play-on-several-speakers), and they can start by themselves
+when you put on a record. That includes Sonos speakers, which this project was
+first made for.
+
+The integration sets up everything: sensors that show whether a record is playing,
+a dashboard card, an automation where you only choose the speaker, and the radio
+station **Vinyl** in Music Assistant.
 
 <p align="center">
 <img src="https://raw.githubusercontent.com/Arrtoid/Vinyl-Streamer/main/home-assistant-card.png" alt="Dashboard card with a spinning record, the text Playing, and the status of the sound card and listeners" width="500">
@@ -184,21 +186,47 @@ Edit your dashboard, add a card and search for **Vinyl Streamer**. The record
 spins while music is playing, and the card tells you if the sound card or the
 connection is missing. If the card is not in the list, reload the page.
 
+### Play on several speakers
+
+Music Assistant can group speakers, so that the record plays on all of them in sync.
+
+1. In Music Assistant, open **Settings > Players** and choose **Add group player**.
+2. Name the group `Vinyl`, tick the speakers and choose **Create**.
+3. Play the station **Vinyl** on the group, or choose the group in the automation
+   below.
+
+Music Assistant only lets you group speakers that can play in sync with each other,
+such as several Sonos speakers. To group speakers just for now, use the group button
+in the player bar instead.
+
 ### Start and stop the speakers automatically
 
 This needs the Music Assistant integration in Home Assistant. The speakers start
 a few seconds after the music and stop after about 5 minutes of silence, which
 leaves time to turn the record over.
 
-1. To play on several speakers, open **Settings > Players > Add group player** in
-   Music Assistant, name the group `Vinyl` and tick the speakers.
-2. In Home Assistant, open **Settings > Automations & scenes > Blueprints** and
+1. In Home Assistant, open **Settings > Automations & scenes > Blueprints** and
    choose **Turntable to speakers**.
-3. Choose your speaker or group and save.
+2. Choose your speaker or [group](#play-on-several-speakers) and save.
 
 A record takes over if the speakers are playing something else. If noise starts
 the speakers, or quiet music does not, adjust the record detection level with
 `sudo vinyl-setup`.
+
+### Add the station by hand
+
+The integration adds the station with name and icon. To do it yourself instead:
+
+1. In Music Assistant, open Radio, add a station by URL and enter
+   `http://<pi-ip>:8000/stream`.
+2. For the icon, open the station, open the menu with three dots at the top right
+   and choose **Edit radio station**.
+3. Paste this address in the image field and save:
+
+       https://raw.githubusercontent.com/Arrtoid/Vinyl-Streamer/main/vinyl-icon.png
+
+You are welcome to use the icon for your own station, under the same noncommercial
+[license](LICENSE) as the rest of the repository.
 
 ### Switch from the manual setup
 
@@ -288,9 +316,8 @@ entities:
 
 #### Automation
 
-1. To play on several speakers, open **Settings > Players > Add group player** in
-   Music Assistant, name the group `Vinyl` and tick the speakers. With one
-   speaker, use that player instead.
+1. To play on several speakers, [make a group](#play-on-several-speakers) named
+   `Vinyl`. With one speaker, use that player instead.
 2. Find the player's entity in Home Assistant under the Music Assistant
    integration. The example uses `media_player.vinyl`.
 3. Create an automation, choose **Edit in YAML**, paste the code below and
@@ -357,6 +384,8 @@ systemctl status vinylstream
 journalctl -u vinylstream -n 20
 ```
 
+- **The link does not open:** check that your device is on the same network as the
+  Pi and that the address is still right. Logging in to the Pi shows the link.
 - **Sound card not found:** check the USB cable. The program finds the card by
   itself when it is back.
 - **Distorted sound:** choose a lower volume with `sudo vinyl-setup`. If it is
