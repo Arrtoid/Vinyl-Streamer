@@ -197,6 +197,22 @@ It needs no add-ons.
 2. Edit your dashboard, add a card and choose **Manual**.
 3. Replace the text there with what you copied, and save.
 
+Prefer a plain list? Paste this code instead.
+
+<details>
+<summary>Show the simple card</summary>
+
+```yaml
+type: entities
+title: Turntable
+entities:
+  - binary_sensor.vinyl_playing
+  - binary_sensor.vinyl_sound_card
+  - sensor.vinyl_listeners
+```
+
+</details>
+
 ### Start and stop the speakers automatically
 
 This needs the Music Assistant integration in Home Assistant. The speakers start
