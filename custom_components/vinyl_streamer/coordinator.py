@@ -47,6 +47,7 @@ class VinylCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             update_interval=timedelta(seconds=5),
         )
         self.host: str = entry.data[CONF_HOST]
+        self.stream_url = f"http://{self.host}:{PORT}/stream"
 
     async def _async_update_data(self) -> dict[str, Any]:
         return await async_get_status(self.hass, self.host)

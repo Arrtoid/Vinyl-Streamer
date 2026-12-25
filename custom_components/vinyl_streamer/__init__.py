@@ -14,6 +14,7 @@ from homeassistant.loader import async_get_integration
 
 from .const import DOMAIN
 from .coordinator import VinylConfigEntry, VinylCoordinator
+from .station import async_setup_station
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
@@ -50,6 +51,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: VinylConfigEntry) -> boo
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    async_setup_station(hass, entry)
     return True
 
 

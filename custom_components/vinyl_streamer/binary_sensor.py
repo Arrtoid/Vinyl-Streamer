@@ -10,7 +10,6 @@ from homeassistant.components.binary_sensor import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import PORT
 from .coordinator import VinylConfigEntry
 from .entity import VinylEntity
 
@@ -54,4 +53,4 @@ class VinylPlaying(VinylBinarySensor):
     @property
     def extra_state_attributes(self) -> dict[str, str]:
         """Return the address of the stream."""
-        return {"stream_url": f"http://{self.coordinator.host}:{PORT}/stream"}
+        return {"stream_url": self.coordinator.stream_url}

@@ -45,7 +45,9 @@ wget -O install.sh https://raw.githubusercontent.com/Arrtoid/Vinyl-Streamer/main
 sudo bash install.sh
 ```
 
-Then add `http://<pi-ip>:8000/stream` as a radio station in Music Assistant.
+Then add the [Home Assistant integration](#install-the-integration), which also adds
+the stream to Music Assistant. Or add `http://<pi-ip>:8000/stream` there yourself, as
+a radio station.
 
 Starting with an empty SD card? Follow the steps below.
 
@@ -96,7 +98,10 @@ stream does not change.
 
 ### 3. Play the stream
 
-In Music Assistant, open Radio, add a station by URL and enter the address that
+The [Home Assistant integration](#install-the-integration) adds the stream to Music
+Assistant for you, with name and icon. Then you can skip this step and the next.
+
+To do it yourself, open Music Assistant, open Radio, add a station by URL and enter the address that
 the script printed:
 
     http://<pi-ip>:8000/stream
@@ -143,7 +148,8 @@ Too much makes loud passages distort, so go up one step at a time and check
 
 Home Assistant can see whether a record is playing, and start and stop the
 speakers for you. The integration sets up everything: the sensors, a dashboard
-card and an automation where you only choose the speaker.
+card, an automation where you only choose the speaker, and the radio station
+**Vinyl** in Music Assistant.
 
 <p align="center">
 <img src="https://raw.githubusercontent.com/Arrtoid/Vinyl-Streamer/main/home-assistant-card.png" alt="Dashboard card with a spinning record, the text Playing, and the status of the sound card and listeners" width="500">
@@ -165,6 +171,10 @@ You need [HACS](https://hacs.xyz) and Home Assistant 2026.3 or later.
 The Pi can only be found automatically if it has the latest version of
 [install.sh](#update-or-uninstall) and is on the same network as Home Assistant.
 Entering the IP address always works.
+
+The radio station needs Music Assistant 2.9 or later and its integration in Home
+Assistant. It is added once. If you already have a station for the stream, yours is
+kept and no new one is added.
 
 Did you add the sensors by hand before? [Remove them first](#switch-from-the-manual-setup).
 
