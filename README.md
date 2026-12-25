@@ -170,10 +170,6 @@ You need [HACS](https://hacs.xyz) and Home Assistant 2026.3 or later.
 4. If not, choose **Add integration** and **Vinyl Streamer**. Then either search
    the network or enter the IP address of the Pi.
 
-The Pi can only be found automatically if it has the latest version of
-[install.sh](#update-or-uninstall) and is on the same network as Home Assistant.
-Entering the IP address always works.
-
 The radio station needs Music Assistant 2.9 or later and its integration in Home
 Assistant. It is added once. If you already have a station for the stream, yours is
 kept and no new one is added.
