@@ -40,7 +40,7 @@ stream. No app or account is needed.
 - **Recovers by itself** if the sound card or the network disappears.
 - **Good sound:** 320 kbit/s MP3 at 48 kHz by default.
 - **Several listeners** can use the link at the same time.
-- **Works with Home Assistant** and Music Assistant, if you use them.
+- **Can be used with Home Assistant** and Music Assistant, if you use them.
   [Group your speakers](#play-on-several-speakers) and play the record on all of them.
 
 ## Quick start
